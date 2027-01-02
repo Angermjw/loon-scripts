@@ -1,9 +1,8 @@
-const raw = $persistentStore.read('quark_sign_params');
+const raw = $persistentStore.read('quark_sign_qs') || $persistentStore.read('quark_sign_params');
 function fmt(bytes){ if(!bytes) return ''; const gb=bytes/1024/1024/1024; return gb>=1?gb.toFixed(2)+' GB':Math.round(bytes/1024/1024)+' MB'; }
 if(!raw){ $notification.post('夸克签到','还没有参数','打开夸克网盘签到页一次即可抓取'); $done(); }
 else{
-  const p = JSON.parse(raw);
-  const qs = `kps=${encodeURIComponent(p.kps)}&sign=${encodeURIComponent(p.sign)}&vcode=${encodeURIComponent(p.vcode)}`;
+  const qs = raw.charAt(0)==='{' ? (()=>{const p=JSON.parse(raw);return `kps=${encodeURIComponent(p.kps)}&sign=${encodeURIComponent(p.sign)}&vcode=${encodeURIComponent(p.vcode)}`;})() : raw;
   const headers = {'Content-Type':'application/json','User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Quark/10.0'};
   function report(title, rewardBytes){
     $httpClient.get({url:`https://drive-m.quark.cn/1/clouddrive/capacity/growth/info?${qs}`,headers},(e,r,d)=>{
